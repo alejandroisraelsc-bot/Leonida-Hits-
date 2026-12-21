@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leonida Hits - GTA VI Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,800;1,900&display=swap');
+
+    :root {
+      --bg-black: #030305;
+      --neon-pink: #ff9ce3;
+      --neon-cyan: #8cf7ff;
+      --neon-lavender: #c7a6ff;
+      --neon-peach: #ffc299;
+      --neon-mint: #9effd2;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--bg-black);
+      color: #f4f7fb;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fondo de palmeras negras con bordes neón pastel (fijo, sin atardecer) */
+    .palm-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: #030305;
+      overflow: hidden;
+    }
+
+    .palm-layer {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    .title-gta {
+      background: linear-gradient(90deg, var(--neon-pink) 0%, var(--neon-lavender) 48%, var(--neon-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 156, 227, 0.35));
+    }
+
+    .glass-card {
+      background: rgba(8, 8, 13, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 156, 227, 0.32);
+      box-shadow: 0 0 22px rgba(140, 247, 255, 0.07), inset 0 0 18px rgba(199, 166, 255, 0.05);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 24px rgba(140, 247, 255, 0.22), 0 0 12px rgba(255, 156, 227, 0.18);
+    }
+
+    .tab-btn {
+      background: rgba(12, 12, 18, 0.88);
+      border: 1px solid rgba(199, 166, 255, 0.28);
+      color: #d8d5e8;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--neon-pink);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 156, 227, 0.25);
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 156, 227, 0.16);
+      border-color: var(--neon-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(140, 247, 255, 0.4), inset 0 0 10px rgba(255, 156, 227, 0.35);
+    }
+
+    .badge-jason {
+      background: rgba(140, 247, 255, 0.14);
+      border: 1.5px solid #8cf7ff;
+      color: #bdfaff;
+      box-shadow: 0 0 12px rgba(140, 247, 255, 0.45);
+    }
+
+    .badge-lucia {
+      background: rgba(255, 156, 227, 0.16);
+      border: 1.5px solid #ff9ce3;
+      color: #ffd1f2;
+      box-shadow: 0 0 12px rgba(255, 156, 227, 0.45);
+    }
+
+    .badge-ambos {
+      background: rgba(158, 255, 210, 0.15);
+      border: 1.5px solid #9effd2;
+      color: #d1ffea;
+      box-shadow: 0 0 12px rgba(158, 255, 210, 0.42);
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <!-- Fondo negro con palmeras negras y bordes neón pastel -->
+  <div class="palm-bg" aria-hidden="true">
+    <svg class="palm-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow-pink" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="glow-lav" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.8" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="glow-mint" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.8" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        <!-- Plantilla de palmera (cuerpo negro + borde neón pastel) -->
+        <g id="palm-fronds">
+          <path d="M0,0 C-45,-75 -135,-115 -220,-95 C-145,-65 -95,-35 -40,8 Z" />
+          <path d="M0,0 C-85,-35 -185,-35 -255,15 C-170,12 -100,15 -30,18 Z" />
+          <path d="M0,0 C-65,25 -140,85 -175,150 C-115,105 -65,65 -15,25 Z" />
+          <path d="M0,0 C-15,-95 -35,-185 -5,-255 C12,-175 18,-100 12,-15 Z" />
+          <path d="M0,0 C45,-85 125,-155 215,-165 C145,-115 95,-65 32,-5 Z" />
+          <path d="M0,0 C95,-35 190,-25 260,25 C175,18 102,16 32,18 Z" />
+          <path d="M0,0 C65,30 135,90 170,155 C112,108 62,65 16,24 Z" />
+        </g>
+      </defs>
+
+      <!-- Palmera izquierda (rosa pastel) -->
+      <g transform="translate(115, 310) scale(1.15)" filter="url(#glow-pink)">
+        <path d="M-12,590 Q-32,330 4,0 L18,0 Q-12,330 14,590 Z" fill="#040406" stroke="#ff9ce3" stroke-width="2.2" />
+        <use href="#palm-fronds" fill="#040406" stroke="#ff9ce3" stroke-width="2.2" />
+      </g>
+
+      <!-- Palmera centro-izquierda secundaria (lavanda neón) -->
+      <g transform="translate(365, 420) scale(0.72)" opacity="0.72" filter="url(#glow-lav)">
+        <path d="M-9,670 Q6,360 -4,0 L9,0 Q20,360 11,670 Z" fill="#040406" stroke="#c7a6ff" stroke-width="2.1" />
+        <use href="#palm-fronds" fill="#040406" stroke="#c7a6ff" stroke-width="2.1" />
+      </g>
+
+      <!-- Palmera derecha (cian pastel) -->
+      <g transform="translate(1320, 290) scale(-1.18, 1.18)" filter="url(#glow-cyan)">
+        <path d="M-12,610 Q-30,340 4,0 L18,0 Q-12,340 14,610 Z" fill="#040406" stroke="#8cf7ff" stroke-width="2.2" />
+        <use href="#palm-fronds" fill="#040406" stroke="#8cf7ff" stroke-width="2.2" />
+      </g>
+
+      <!-- Palmera centro-derecha secundaria (menta pastel) -->
+      <g transform="translate(1075, 450) scale(-0.68, 0.68)" opacity="0.65" filter="url(#glow-mint)">
+        <path d="M-9,660 Q5,350 -4,0 L9,0 Q19,350 11,660 Z" fill="#040406" stroke="#9effd2" stroke-width="2.1" />
+        <use href="#palm-fronds" fill="#040406" stroke="#9effd2" stroke-width="2.1" />
+      </g>
+    </svg>
+  </div>
+
+  <div class="app-shell max-w-6xl mx-auto px-4 pt-8">
+    <!-- Encabezado -->
+    <header class="text-center mb-8">
+      <p class="text-xs font-semibold tracking-[0.35em] uppercase text-[#9effd2] mb-2">Vice City • State of Leonida</p>
+      <h1 class="text-4xl md:text-6xl font-black italic tracking-tight title-gta">LEONIDA HITS</h1>
+      <p class="text-sm text-[#e6dcff]/80 mt-2">Registro de progreso y artículos de Grand Theft Auto VI</p>
+    </header>
+
+    <!-- Barra de 5 pestañas en una sola línea -->
+    <nav class="grid grid-cols-5 gap-2 mb-6" aria-label="Categorías">
+      <button type="button" class="tab-btn active py-3 px-2 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider text-center whitespace-nowrap" data-tab="todo">Todo</button>
+      <button type="button" class="tab-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider text-center whitespace-nowrap" data-tab="ropa">Ropa</button>
+      <button type="button" class="tab-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider text-center whitespace-nowrap" data-tab="accesorios">Accesorios</button>
+      <button type="button" class="tab-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider text-center whitespace-nowrap" data-tab="armas">Armas</button>
+      <button type="button" class="tab-btn py-3 px-2 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider text-center whitespace-nowrap" data-tab="autos">Autos</button>
+    </nav>
+
+    <!-- Barra de acciones -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div class="text-sm text-[#d8d5e8]">
+        Mostrando: <span id="active-tab-label" class="font-bold text-[#8cf7ff] uppercase">Todo</span>
+        (<span id="items-count" class="font-bold text-white">0</span>)
+      </div>
+      <button type="button" id="open-modal-btn" class="px-5 py-2.5 rounded-xl font-bold text-sm uppercase tracking-wider bg-[#ff9ce3]/20 border border-[#ff9ce3] hover:bg-[#ff9ce3]/30 text-[#ffd1f2] shadow-[0_0_16px_rgba(255,156,227,0.3)] transition cursor-pointer">
+        + Agregar Artículo
+      </button>
+    </div>
+
+    <!-- Contenedor de tarjetas -->
+    <main id="items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></main>
+  </div>
+
+  <!-- Modal para agregar artículo -->
+  <div id="modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="w-full max-w-lg rounded-2xl bg-[#09090f] border border-[#8cf7ff]/50 shadow-[0_0_30px_rgba(140,247,255,0.2)] p-6 my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-extrabold uppercase tracking-wide text-[#ff9ce3]">Nuevo Artículo</h2>
+        <button type="button" id="close-modal-btn" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="item-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#8cf7ff] mb-1">Nombre</label>
+            <input type="text" id="field-nombre" required placeholder="Ej. Chaqueta Neon" class="w-full px-3 py-2 rounded-lg bg-black/70 border border-white/20 text-white text-sm focus:outline-none focus:border-[#ff9ce3]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#8cf7ff] mb-1">Categoría</label>
+            <select id="field-categoria" class="w-full px-3 py-2 rounded-lg bg-[#050508] border border-white/20 text-white text-sm focus:outline-none focus:border-[#ff9ce3]">
+              <option value="ropa">Ropa</option>
+              <option value="accesorios">Accesorios</option>
+              <option value="armas">Armas</option>
+              <option value="autos">Autos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#8cf7ff] mb-1">Localización</label>
+            <input type="text" id="field-localizacion" required placeholder="Ej. Vice Beach" class="w-full px-3 py-2 rounded-lg bg-black/70 border border-white/20 text-white text-sm focus:outline-none focus:border-[#ff9ce3]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#8cf7ff] mb-1">Precio</label>
+            <input type="text" id="field-precio" required placeholder="Ej. $450" class="w-full px-3 py-2 rounded-lg bg-black/70 border border-white/20 text-white text-sm focus:outline-none focus:border-[#ff9ce3]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#8cf7ff] mb-1">Enlace al mapa (opcional)</label>
+          <input type="url" id="field-mapa-url" placeholder="Ej. https://gtabase.com/..." class="w-full px-3 py-2 rounded-lg bg-black/70 border border-white/20 text-white text-xs focus:outline-none focus:border-[#8cf7ff]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#8cf7ff] mb-1">Personaje</label>
+            <select id="field-personaje" class="w-full px-3 py-2 rounded-lg bg-[#050508] border border-white/20 text-white text-sm focus:outline-none focus:border-[#ff9ce3]">
+              <option value="JASON">JASON</option>
+              <option value="LUCIA">LUCIA</option>
+              <option value="AMBOS">AMBOS</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-[#8cf7ff] mb-1">Capítulo</label>
+            <input type="text" id="field-capitulo" required placeholder="Ej. Capítulo 1" class="w-full px-3 py-2 rounded-lg bg-black/70 border border-white/20 text-white text-sm focus:outline-none focus:border-[#ff9ce3]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#8cf7ff] mb-1">Descripción</label>
+          <textarea id="field-descripcion" rows="2" required placeholder="Detalles del artículo..." class="w-full px-3 py-2 rounded-lg bg-black/70 border border-white/20 text-white text-sm focus:outline-none focus:border-[#ff9ce3]"></textarea>
+        </div>
+
+        <!-- Imagen (archivo local comprimido o URL) -->
+        <div class="rounded-xl bg-black/60 border border-[#c7a6ff]/30 p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold uppercase text-[#ff9ce3]">Imagen (opcional)</label>
+            <button type="button" id="clear-img-btn" class="text-[11px] text-[#ffc299] hover:underline cursor-pointer hidden">Quitar imagen</button>
+          </div>
+
+          <input type="file" id="field-imagen-file" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#c7a6ff]/25 file:text-[#ede0ff] hover:file:bg-[#c7a6ff]/40 cursor-pointer" />
+
+          <input type="url" id="field-imagen-url" placeholder="O pega una URL de imagen (https://...)" class="w-full px-3 py-2 rounded-lg bg-black/70 border border-white/20 text-white text-xs focus:outline-none focus:border-[#8cf7ff]" />
+
+          <div id="img-preview-wrap" class="hidden pt-1">
+            <img id="img-preview" src="" alt="Vista previa" class="w-full h-36 object-cover rounded-lg border border-white/15" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-slate-200 cursor-pointer">
+          <input type="checkbox" id="field-obtenido" class="w-4 h-4 accent-[#9effd2]" />
+          Marcar como ya obtenido
+        </label>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white/10 hover:bg-white/20 text-white cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-sm font-bold uppercase bg-[#8cf7ff]/20 border border-[#8cf7ff] hover:bg-[#8cf7ff]/30 text-[#bdfaff] cursor-pointer">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_KEY = 'leonida_hits_items_v1';
+
+      const defaultItems = [
+        {
+          id: 'ropa-1',
+          categoria: 'ropa',
+          nombre: 'Camisa Vice Sunset',
+          localizacion: 'Ocean Beach - Tienda Costera',
+          precio: '$120',
+          descripcion: 'Camisa hawaiana con degradado tropical de atardecer en Vice City.',
+          personaje: 'JASON',
+          obtenido: false,
+          capitulo: 'Capítulo 1',
+          imagen: '',
+          mapaUrl: ''
+        },
+        {
+          id: 'acc-1',
+          categoria: 'accesorios',
+          nombre: 'Gafas Leonida Aviator',
+          localizacion: 'Washington Beach',
+          precio: '$85',
+          descripcion: 'Lentes de sol estilo aviador con reflejo neón.',
+          personaje: 'LUCIA',
+          obtenido: true,
+          capitulo: 'Capítulo 1',
+          imagen: '',
+          mapaUrl: ''
+        },
+        {
+          id: 'arma-1',
+          categoria: 'armas',
+          nombre: 'Pistola 9mm Personalizada',
+          localizacion: 'Ammu-Nation - Leonida',
+          precio: '$650',
+          descripcion: 'Pistola semiautomática con acabado cromado y agarre táctico.',
+          personaje: 'AMBOS',
+          obtenido: false,
+          capitulo: 'Capítulo 2',
+          imagen: '',
+          mapaUrl: ''
+        },
+        {
+          id: 'auto-1',
+          categoria: 'autos',
+          nombre: 'Cheetah Classic Vice',
+          localizacion: 'Starfish Island',
+          precio: '$85,000',
+          descripcion: 'Deportivo clásico ideal para recorrer la costa a toda velocidad.',
+          personaje: 'AMBOS',
+          obtenido: false,
+          capitulo: 'Capítulo 2',
+          imagen: '',
+          mapaUrl: ''
+        }
+      ];
+
+      function loadItems() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (err) {
+          console.warn('No se pudo leer localStorage:', err);
+        }
+        return [...defaultItems];
+      }
+
+      function saveItems() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+          return true;
+        } catch (err) {
+          alert('No se pudo guardar (probablemente por límite de espacio en el navegador con imágenes muy pesadas). Prueba con una foto más ligera o una URL.');
+          return false;
+        }
+      }
+
+      let items = loadItems();
+      let activeTab = 'todo';
+      let currentImageData = '';
+
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const itemsGrid = document.getElementById('items-grid');
+      const activeTabLabel = document.getElementById('active-tab-label');
+      const itemsCount = document.getElementById('items-count');
+
+      const modal = document.getElementById('modal');
+      const openModalBtn = document.getElementById('open-modal-btn');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      const cancelModalBtn = document.getElementById('cancel-modal-btn');
+      const itemForm = document.getElementById('item-form');
+      const fieldCategoria = document.getElementById('field-categoria');
+      const fieldMapaUrl = document.getElementById('field-mapa-url');
+      const fieldImagenFile = document.getElementById('field-imagen-file');
+      const fieldImagenUrl = document.getElementById('field-imagen-url');
+      const clearImgBtn = document.getElementById('clear-img-btn');
+      const imgPreviewWrap = document.getElementById('img-preview-wrap');
+      const imgPreview = document.getElementById('img-preview');
+
+      const tabLabels = {
+        todo: 'Todo',
+        ropa: 'Ropa',
+        accesorios: 'Accesorios',
+        armas: 'Armas',
+        autos: 'Autos'
+      };
+
+      function getBadgeClass(personaje) {
+        if (personaje === 'JASON') return 'badge-jason';
+        if (personaje === 'LUCIA') return 'badge-lucia';
+        return 'badge-ambos';
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+      }
+
+      function sanitizeHttpUrl(rawUrl) {
+        const trimmed = (rawUrl || '').trim();
+        if (!trimmed) return '';
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            return parsed.href;
+          }
+        } catch {
+          return '';
+        }
+        return '';
+      }
+
+      function setPreview(src) {
+        currentImageData = src || '';
+        if (currentImageData) {
+          imgPreview.src = currentImageData;
+          imgPreviewWrap.classList.remove('hidden');
+          clearImgBtn.classList.remove('hidden');
+        } else {
+          imgPreview.src = '';
+          imgPreviewWrap.classList.add('hidden');
+          clearImgBtn.classList.add('hidden');
+        }
+      }
+
+      function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, maxWidth / img.width);
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      fieldImagenFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const compressed = await compressImageFile(file);
+          fieldImagenUrl.value = '';
+          setPreview(compressed);
+        } catch {
+          alert('No se pudo procesar esa imagen.');
+        }
+      });
+
+      fieldImagenUrl.addEventListener('input', () => {
+        const url = fieldImagenUrl.value.trim();
+        if (url) {
+          fieldImagenFile.value = '';
+          setPreview(url);
+        } else if (!fieldImagenFile.files.length) {
+          setPreview('');
+        }
+      });
+
+      clearImgBtn.addEventListener('click', () => {
+        fieldImagenFile.value = '';
+        fieldImagenUrl.value = '';
+        setPreview('');
+      });
+
+      function render() {
+        const filtered = activeTab === 'todo'
+          ? items
+          : items.filter(item => item.categoria === activeTab);
+
+        activeTabLabel.textContent = tabLabels[activeTab] || activeTab;
+        itemsCount.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          itemsGrid.innerHTML = `
+            <div class="col-span-full text-center py-12 glass-card rounded-2xl">
+              <p class="text-slate-300 text-sm">No hay artículos en esta pestaña todavía.</p>
+            </div>
+          `;
+          return;
+        }
+
+        itemsGrid.innerHTML = filtered.map(item => {
+          const safeMapUrl = sanitizeHttpUrl(item.mapaUrl);
+          return `
+          <article class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between">
+            <div>
+              ${item.imagen ? `
+                <div class="w-full h-44 bg-black/60 border-b border-white/10">
+                  <img src="${escapeHtml(item.imagen)}" alt="${escapeHtml(item.nombre)}" class="w-full h-full object-cover" loading="lazy" />
+                </div>
+              ` : ''}
+
+              <div class="p-5">
+                <div class="flex items-start justify-between gap-3 mb-3">
+                  <div>
+                    ${activeTab === 'todo' ? `<span class="inline-block text-[10px] font-bold uppercase tracking-widest text-[#c7a6ff] mb-1">${escapeHtml(tabLabels[item.categoria] || item.categoria)}</span>` : ''}
+                    <h3 class="text-lg font-extrabold text-white leading-tight">${escapeHtml(item.nombre)}</h3>
+                  </div>
+                  <span class="px-3 py-1 rounded-md text-xs font-black uppercase tracking-wider shrink-0 ${getBadgeClass(item.personaje)}">
+                    ${escapeHtml(item.personaje)}
+                  </span>
+                </div>
+
+                <p class="text-sm text-[#dcd8ee] mb-4">${escapeHtml(item.descripcion)}</p>
+
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-black/55 rounded-lg p-2.5 border border-white/10">
+                    <span class="block text-[#ff9ce3] font-bold uppercase text-[10px]">Localización</span>
+                    <span class="text-slate-100">${escapeHtml(item.localizacion)}</span>
+                  </div>
+                  <div class="bg-black/55 rounded-lg p-2.5 border border-white/10">
+                    <span class="block text-[#ffc299] font-bold uppercase text-[10px]">Precio</span>
+                    <span class="text-slate-100 font-semibold">${escapeHtml(item.precio)}</span>
+                  </div>
+                  <div class="bg-black/55 rounded-lg p-2.5 border border-white/10 col-span-2">
+                    <span class="block text-[#8cf7ff] font-bold uppercase text-[10px]">Capítulo</span>
+                    <span class="text-slate-100">${escapeHtml(item.capitulo)}</span>
+                  </div>
+                </div>
+
+                ${safeMapUrl ? `
+                  <div class="mt-3">
+                    <a
+                      href="${escapeHtml(safeMapUrl)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center justify-center w-full py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#8cf7ff]/12 border border-[#8cf7ff]/60 text-[#bdfaff] hover:bg-[#8cf7ff]/22 transition"
+                    >
+                      Abrir mapa
+                    </a>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 px-5 pb-5 pt-2 border-t border-white/10">
+              <button
+                type="button"
+                data-action="toggle"
+                data-id="${escapeHtml(item.id)}"
+                class="flex-1 py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+                  item.obtenido
+                    ? 'bg-[#9effd2]/15 border border-[#9effd2] text-[#c7ffe6] hover:bg-[#9effd2]/25'
+                    : 'bg-white/5 border border-white/20 text-slate-200 hover:bg-white/15'
+                }"
+              >
+                ${item.obtenido ? 'Obtenido' : 'No obtenido'}
+              </button>
+              <button
+                type="button"
+                data-action="delete"
+                data-id="${escapeHtml(item.id)}"
+                class="py-2 px-3 rounded-lg text-xs font-bold uppercase bg-[#ffc299]/12 border border-[#ffc299]/60 text-[#ffd9bf] hover:bg-[#ffc299]/22 transition cursor-pointer"
+                title="Eliminar artículo"
+              >
+                Borrar
+              </button>
+            </div>
+          </article>
+        `;
+        }).join('');
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTab = btn.dataset.tab;
+          render();
+        });
+      });
+
+      itemsGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === 'toggle') {
+          items = items.map(item =>
+            item.id === id ? { ...item, obtenido: !item.obtenido } : item
+          );
+          saveItems();
+          render();
+        } else if (action === 'delete') {
+          items = items.filter(item => item.id !== id);
+          saveItems();
+          render();
+        }
+      });
+
+      function openModal() {
+        if (activeTab !== 'todo') {
+          fieldCategoria.value = activeTab;
+        }
+        setPreview('');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        itemForm.reset();
+        setPreview('');
+      }
+
+      openModalBtn.addEventListener('click', openModal);
+      closeModalBtn.addEventListener('click', closeModal);
+      cancelModalBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      itemForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawMap = fieldMapaUrl.value.trim();
+        const safeMap = sanitizeHttpUrl(rawMap);
+        if (rawMap && !safeMap) {
+          alert('El enlace al mapa debe empezar con http:// o https://');
+          return;
+        }
+
+        const urlVal = fieldImagenUrl.value.trim();
+        const imagenFinal = currentImageData || urlVal || '';
+
+        const newItem = {
+          id: 'item-' + Date.now(),
+          nombre: document.getElementById('field-nombre').value.trim(),
+          categoria: fieldCategoria.value,
+          localizacion: document.getElementById('field-localizacion').value.trim(),
+          precio: document.getElementById('field-precio').value.trim(),
+          personaje: document.getElementById('field-personaje').value,
+          capitulo: document.getElementById('field-capitulo').value.trim(),
+          descripcion: document.getElementById('field-descripcion').value.trim(),
+          obtenido: document.getElementById('field-obtenido').checked,
+          imagen: imagenFinal,
+          mapaUrl: safeMap
+        };
+
+        items.unshift(newItem);
+        if (!saveItems()) {
+          items.shift();
+          return;
+        }
+        closeModal();
+        render();
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>
